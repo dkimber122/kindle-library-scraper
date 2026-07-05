@@ -1,0 +1,92 @@
+from playwright.sync_api import sync_playwright
+
+PROFILE = r"C:\PlaywrightProfiles\Amazon"
+
+def save_titles(books):
+    """Write book titles to text file."""
+    with open("books.txt", "w", encoding="utf-8") as f:
+        for asin, title in sorted(books, key=lambda x: x[1].lower()):
+            f.write(title + "\n")
+
+def collect_visible_books(page, books):
+    """Collect all currently visible books from the page."""
+    book_cards = page.locator('[data-testid="book-cover-image-link"]')
+
+    for i in range(book_cards.count()):
+        book = book_cards.nth(i)
+
+        title = book.locator("img").get_attribute("alt")
+
+        asin_locator = book.locator('[data-csa-c-content-id]')
+
+        if asin_locator.count() > 0:
+            asin = asin_locator.first.get_attribute("data-csa-c-content-id")
+        else:
+            asin = "NO_ASIN"
+
+        if asin == "NO_ASIN":
+            print("Missing ASIN:", title)    
+
+        print(asin, title)
+
+        if title:
+            books.add((asin, title))    
+
+def click_load_more(page):
+    """Load more book titles."""
+    load_more = page.get_by_role("button", name="Load more titles")
+
+    print("Buttons:", load_more.count())
+
+    if load_more.count() == 0:
+        return False
+
+    print("Clicking Load more...")
+    load_more.click()
+    page.wait_for_timeout(5000)
+
+    return True
+
+def main():
+    
+    with sync_playwright() as p:
+
+        context = p.chromium.launch_persistent_context(
+            user_data_dir=PROFILE,
+            channel="chrome",
+            headless=False,
+        )
+
+        page = context.new_page()
+
+        # Load Amazon book library.
+        # May require an Amazon login on first run.
+        page.goto(
+            "https://www.amazon.com/your-books?tabView=library",
+            wait_until="domcontentloaded"
+        )
+
+        page.wait_for_timeout(5000)
+        books = set()
+        click_count = 0
+
+        while True:
+
+            collect_visible_books(page, books)
+
+            print(f"After click {click-count}: {len(books)} unique books")
+
+            if not click_load_more(page):
+                print("Finished!")
+                break
+
+            click_count += 1
+
+        print(f"\nFinal total: {len(books)} books")
+
+        save_titles(books)
+
+        context.close()
+
+if __name__ == "__main__":
+    main()
