@@ -1,6 +1,6 @@
 Kindle Library Scraper is a Python + Playwright utility that logs into your Amazon account, navigates to the Your Books page, loads your entire Kindle library, and exports your book titles to a text file. It uses browser automation and does not rely on Amazon's private APIs.
 
-pip insta# Kindle Library Scraper
+# Kindle Library Scraper
 
 A Python + Playwright utility that logs into your Amazon account, navigates to your **Your Books** page, loads your entire Kindle library, and exports your book titles to a text file.
 
@@ -20,7 +20,7 @@ This project uses browser automation and **does not** rely on Amazon's private A
 
 ## Requirements
 
-- Python 3.12 or newer (or whatever version you're using)
+- Python 3.12 or newer
 - Google Chrome or Microsoft Edge
 
 ---
@@ -28,7 +28,7 @@ This project uses browser automation and **does not** rely on Amazon's private A
 ## Installation
 
 ```bash
-git clone https://github.com/YOURUSERNAME/kindle-library-scraper.git
+git clone https://github.com/dkimber122/kindle-library-scraper.git
 cd kindle-library-scraper
 
 python -m venv .venv
@@ -45,7 +45,7 @@ playwright install
 ## Usage
 
 ```bash
-python kindle_library_scraper_v1.py
+python kindle_library_scraper.py
 ```
 
 The exported list will be saved as:
@@ -77,6 +77,5 @@ books.txt
 
 ## License
 
-MIT Licensell -r requirements.txt
-playwright install
+MIT License
 
