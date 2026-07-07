@@ -6,7 +6,7 @@ def save_titles(books):
     """Write book titles to text file."""
     with open("books.txt", "w", encoding="utf-8") as f:
         for asin, title in sorted(books, key=lambda x: x[1].lower()):
-            f.write(title + "\n")
+            f.write(f"{asin} {title}\n")
 
 def collect_visible_books(page, books):
     """Collect all currently visible books from the page."""
@@ -74,7 +74,7 @@ def main():
 
             collect_visible_books(page, books)
 
-            print(f"After click {click-count}: {len(books)} unique books")
+            print(f"After click {click_count}: {len(books)} unique books")
 
             if not click_load_more(page):
                 print("Finished!")

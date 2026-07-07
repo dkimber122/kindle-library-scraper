@@ -10,7 +10,7 @@ This project uses browser automation and **does not** rely on Amazon's private A
 
 ## Features
 
-- Exports your Kindle library titles
+- Exports ASINs and your Kindle book titles
 - Automatically clicks **Load more titles**
 - Removes duplicate titles
 - Saves the results to `books.txt`
@@ -69,11 +69,37 @@ books.txt
 - CSV export
 - JSON export
 - Export authors
-- Export ASINs
 - Export cover URLs
 - Command-line arguments (`--csv`, `--json`, `--headless`)
 
 ---
+
+## Example Output
+
+### Terminal
+
+```text
+After click 13: 1246 unique books
+Buttons: 0
+Finished!
+
+Final total: 1246 books
+```
+---
+
+### books.txt
+
+```text
+asin:B00LRWK2W6; 1965: The Most Revolutionary Year in Music
+asin:B0H6T93Z4S; 1984
+asin:B002L6I06M; 2045: A Story of Our Future
+```
+---
+
+## Changes
+
+- fixed click_count typo
+- added ASIN to output
 
 ## License
 
