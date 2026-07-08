@@ -1,4 +1,7 @@
 from playwright.sync_api import sync_playwright
+import csv
+
+missing_asin_count = 0
 
 PROFILE = r"C:\PlaywrightProfiles\Amazon"
 
@@ -8,8 +11,22 @@ def save_titles(books):
         for asin, title in sorted(books, key=lambda x: x[1].lower()):
             f.write(f"{asin} {title}\n")
 
+def save_csv(books):
+    with open("books.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+
+        # Header row
+        writer.writerow(["ASIN", "Title"])
+
+        # Data rows
+        for asin, title in sorted(books, key=lambda x: x[1].lower()):
+            writer.writerow([asin, title])
+
 def collect_visible_books(page, books):
     """Collect all currently visible books from the page."""
+
+    global missing_asin_count
+
     book_cards = page.locator('[data-testid="book-cover-image-link"]')
 
     for i in range(book_cards.count()):
@@ -21,16 +38,18 @@ def collect_visible_books(page, books):
 
         if asin_locator.count() > 0:
             asin = asin_locator.first.get_attribute("data-csa-c-content-id")
+            asin = asin.removeprefix("asin:").rstrip(";")
         else:
             asin = "NO_ASIN"
 
-        if asin == "NO_ASIN":
-            print("Missing ASIN:", title)    
-
-        print(asin, title)
-
         if title:
-            books.add((asin, title))    
+            book_entry = (asin, title)
+
+            if book_entry not in books:
+                if asin == "NO_ASIN":
+                    missing_asin_count += 1
+
+                books.add(book_entry) 
 
 def click_load_more(page):
     """Load more book titles."""
@@ -83,8 +102,10 @@ def main():
             click_count += 1
 
         print(f"\nFinal total: {len(books)} books")
+        print(f"Books missing ASIN: {missing_asin_count}")
 
         save_titles(books)
+        save_csv(books)
 
         context.close()
 
